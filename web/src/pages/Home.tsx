@@ -7,6 +7,7 @@ import { Pricing } from "@/components/Pricing";
 import { Setup } from "@/components/Setup";
 import { Community } from "@/components/Community";
 import { Footer } from "@/components/Footer";
+import { PAYWALL_ENABLED } from "@/utils/config";
 
 export function Home() {
   return (
@@ -17,7 +18,7 @@ export function Home() {
         <QuickStart />
         <Endpoints />
         <Playground />
-        <Pricing />
+        {PAYWALL_ENABLED && <Pricing />}
         <Setup />
         <Community />
       </main>

@@ -3,6 +3,7 @@ import { FlipText } from "./ui/flip-text";
 import { SquigglyText } from "./ui/squiggly-text";
 import { ArrowDown, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PAYWALL_ENABLED } from "@/utils/config";
 
 const FLIP_WORDS = ["registered", "credible", "incorporated", "active"];
 
@@ -64,7 +65,9 @@ export function Hero() {
         className="mt-5 text-lg text-dark-gray max-w-[480px] leading-relaxed"
       >
         An open-source REST API to verify businesses in Trinidad & Tobago.
-        Free to search and check — upgrade to Pro for full credibility scoring.
+        {PAYWALL_ENABLED
+          ? "Free to search and check — upgrade to Pro for full credibility scoring."
+          : "Free to search, check, and score business credibility."}
       </motion.p>
 
       <motion.div
@@ -92,7 +95,7 @@ export function Hero() {
           className="inline-flex items-center gap-2 text-dark-gray text-sm font-semibold hover:text-black transition-colors no-underline"
         >
           <Zap size={14} />
-          Get Pro
+          {PAYWALL_ENABLED ? "Get Pro" : "Get API key"}
         </Link>
       </motion.div>
     </section>

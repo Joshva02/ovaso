@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Key, Copy, Check, RefreshCw, Trash2, Plus, Shield, Zap, Loader2, X, BookOpen, Sparkles } from "lucide-react";
-import { API_BASE } from "@/utils/config";
+import { API_BASE, PAYWALL_ENABLED } from "@/utils/config";
 import { cn } from "@/lib/utils";
 
 function CopyButton({ text }: { text: string }) {
@@ -181,6 +181,8 @@ function DashboardContent() {
   const [searchParams, setSearchParams] = useSearchParams();
   const paymentPending = searchParams.get("payment") === "processing";
   const isPaid = convexUser?.plan === "pro" || convexUser?.plan === "business";
+  // With the paywall off, every signed-in user gets API keys.
+  const hasAccess = isPaid || !PAYWALL_ENABLED;
   const planLabel = convexUser?.plan === "business" ? "Business" : convexUser?.plan === "pro" ? "Pro" : "Free";
   const maxKeys = convexUser?.plan === "business" ? 10 : 3;
 
@@ -243,11 +245,11 @@ function DashboardContent() {
     <div className="max-w-[720px] mx-auto px-6 pt-32 pb-16">
       <h1 className="text-2xl font-bold tracking-tight mb-1">Dashboard</h1>
       <p className="text-[14px] text-dark-gray mb-8">
-        Manage your API keys and subscription.
+        {PAYWALL_ENABLED ? "Manage your API keys and subscription." : "Manage your API keys."}
       </p>
 
       {/* Payment processing banner */}
-      {paymentPending && !isPaid && (
+      {PAYWALL_ENABLED && paymentPending && !isPaid && (
         <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 mb-6">
           <Loader2 size={16} className="animate-spin text-amber-600 shrink-0" />
           <div>
@@ -260,6 +262,7 @@ function DashboardContent() {
       )}
 
       {/* Plan */}
+      {PAYWALL_ENABLED && (
       <div className="rounded-lg border border-warm-gray p-5 mb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-[11px] font-bold tracking-wider uppercase text-mid-gray">
@@ -293,6 +296,7 @@ function DashboardContent() {
           <p className="text-[12px] text-red-600 mt-3">{upgradeError}</p>
         )}
       </div>
+      )}
 
       {/* API Keys */}
       <div className="rounded-lg border border-warm-gray p-5">
@@ -300,7 +304,7 @@ function DashboardContent() {
           <h2 className="text-[11px] font-bold tracking-wider uppercase text-mid-gray">
             API Keys
           </h2>
-          {isPaid && (
+          {hasAccess && (
             <button
               onClick={handleCreateKey}
               disabled={creating || activeKeys.length >= maxKeys}
@@ -312,7 +316,7 @@ function DashboardContent() {
           )}
         </div>
 
-        {!isPaid ? (
+        {!hasAccess ? (
           <div className="text-center py-8">
             <Key size={24} className="mx-auto text-mid-gray mb-3" />
             <p className="text-[14px] text-dark-gray mb-1">
@@ -348,7 +352,7 @@ function DashboardContent() {
       </div>
 
       {/* Quick Start Guide — only show for paid users with keys */}
-      {isPaid && activeKeys.length > 0 && (
+      {hasAccess && activeKeys.length > 0 && (
         <SetupGuide apiKey={activeKeys[0].key} />
       )}
     </div>
@@ -564,7 +568,7 @@ print(data["credibility_score"])`}
           <ul className="text-[12px] text-amber-800 space-y-1 list-disc pl-4">
             <li>Store your API key in environment variables — never commit it to source code</li>
             <li>Each key is rate limited to 15 credibility checks per minute</li>
-            <li>Free endpoints (<code className="font-mono text-[11px]">/check</code>, <code className="font-mono text-[11px]">/search</code>, <code className="font-mono text-[11px]">/reservations</code>) don't require a key</li>
+            <li>{PAYWALL_ENABLED ? "Free" : "Search"} endpoints (<code className="font-mono text-[11px]">/check</code>, <code className="font-mono text-[11px]">/search</code>, <code className="font-mono text-[11px]">/reservations</code>) don't require a key</li>
           </ul>
         </div>
 
@@ -733,7 +737,7 @@ export function Dashboard() {
           <Key size={32} className="mx-auto text-mid-gray mb-4" />
           <h1 className="text-xl font-bold tracking-tight mb-2">Sign in to access your dashboard</h1>
           <p className="text-[14px] text-dark-gray mb-6">
-            Manage your API keys and subscription.
+            {PAYWALL_ENABLED ? "Manage your API keys and subscription." : "Manage your API keys."}
           </p>
           <SignInButton mode="modal">
             <button className="bg-tt-red text-force-white px-5 py-2.5 rounded text-sm font-semibold hover:bg-tt-red-deep active:scale-[0.96] transition-all cursor-pointer">

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
+import { PAYWALL_ENABLED } from "@/utils/config";
 
 export function AnnouncementBanner() {
   const [dismissed, setDismissed] = useState(false);
@@ -21,7 +22,7 @@ export function AnnouncementBanner() {
               className="inline-flex items-center gap-2 text-force-white no-underline hover:opacity-90 transition-opacity"
             >
               <span className="bg-white/20 text-force-white text-[10px] font-bold tracking-wider uppercase px-1.5 py-0.5 rounded">
-                Pro
+                {PAYWALL_ENABLED ? "Pro" : "Free"}
               </span>
               <span className="font-bold text-force-white">Credibility API</span>
               <span className="hidden sm:inline font-medium text-force-white">

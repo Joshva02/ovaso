@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { EndpointCard } from "./EndpointCard";
 import { ENDPOINTS } from "@/utils/constants";
+import { PAYWALL_ENABLED } from "@/utils/config";
 
 const ease = [0.23, 1, 0.32, 1] as const;
 const fadeUp = {
@@ -31,11 +32,11 @@ export function Endpoints() {
         transition={{ duration: 0.45, delay: 0.1, ease }}
         className="text-dark-gray text-[15px] mb-10 max-w-[520px]"
       >
-        Free endpoints require no authentication. The{" "}
+        {PAYWALL_ENABLED ? "Free endpoints" : "Most endpoints"} require no authentication. The{" "}
         <code className="font-mono text-sm text-black bg-off-white px-1.5 py-0.5 rounded">
           /credibility
         </code>{" "}
-        endpoint requires a Pro plan API key.
+        endpoint requires {PAYWALL_ENABLED ? "a Pro plan API key" : "a free API key"}.
       </motion.p>
 
       {ENDPOINTS.map((ep, i) => (
@@ -50,8 +51,8 @@ export function Endpoints() {
             method={ep.method}
             path={ep.path}
             description={ep.description}
-            tier={ep.tier}
-            detail={ep.detail}
+            tier={PAYWALL_ENABLED ? ep.tier : "free"}
+            detail={PAYWALL_ENABLED ? ep.detail : ep.detail.replace("Requires a Pro plan API key.", "Requires a free API key.")}
             params={ep.params}
             request={ep.request}
             response={ep.response}

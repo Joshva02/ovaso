@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { CodeBlock } from "./ui/code-block";
-import { API_BASE } from "@/utils/config";
+import { API_BASE, PAYWALL_ENABLED } from "@/utils/config";
 
 const ease = [0.23, 1, 0.32, 1] as const;
 const fadeUp = {
@@ -67,8 +67,8 @@ export function Setup() {
         transition={{ duration: 0.45, delay: 0.1, ease }}
         className="text-dark-gray text-[15px] mb-10 max-w-[520px]"
       >
-        Free endpoints work instantly — no sign-up needed. For credibility
-        scoring, grab a Pro API key from your{" "}
+        {PAYWALL_ENABLED ? "Free endpoints" : "Search endpoints"} work instantly — no sign-up needed. For credibility
+        scoring, grab a {PAYWALL_ENABLED ? "Pro" : "free"} API key from your{" "}
         <a href="/dashboard" className="text-tt-red hover:underline no-underline">
           dashboard
         </a>.
